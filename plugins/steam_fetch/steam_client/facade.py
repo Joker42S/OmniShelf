@@ -15,7 +15,7 @@ class SteamClient:
         self,
         api_key: str,
         cache_path: str | Path = "./.steam_cache",
-        app_ttl: int = 604800,
+        app_ttl: int | None = None,
         timeout: float = 10.0,
         proxy: str = "",
     ) -> None:

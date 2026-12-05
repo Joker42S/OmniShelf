@@ -678,7 +678,7 @@ class SteamFetch(Plugin):
 
         两份列表抓取时都会补全商店信息（名称/价格/封面链接/发行日期/
         开发者/类型/简介）：appdetails 只能逐款问（逗号批量会被回 400），
-        靠最多 8 路并发 + 按区域分目录的 7 天本地缓存压时间，只存链接不下载图片。
+        靠最多 8 路并发 + 按区域分目录且不自动过期的本地缓存压时间，只存链接不下载图片。
         """
         config = effective_config(self.ctx)
         if not str(config.get("api_key") or ""):

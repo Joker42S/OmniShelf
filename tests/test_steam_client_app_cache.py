@@ -37,7 +37,7 @@ def test_first_call_writes_cache_second_hits(tmp_path):
     assert not first.is_free
     envelope = _envelope_of(client, 730)
     assert envelope["_source"] == "appdetails"
-    assert envelope["_ttl"] == 604800
+    assert envelope["_ttl"] is None
     assert envelope["_cc"] == "US"
     assert envelope["payload"]["name"] == "Counter-Strike 2"
     assert (tmp_path / CACHE / "apps" / "US" / "730.json").is_file()
@@ -110,6 +110,20 @@ def test_corrupted_cache_is_silent_miss(tmp_path):
     assert fake.call_count == 2                        # 损坏 → 未命中，重新请求
     assert detail is not None
     assert _envelope_of(client, 730)["payload"]["name"] == "Counter-Strike 2"
+
+
+def test_default_reuses_legacy_cache_past_its_ttl(tmp_path):
+    fake = FakeAPI()
+    client = make_client(fake, tmp_path / CACHE)
+    client.game.get_app_details(730)
+    envelope = _envelope_of(client, 730)
+    envelope["_cached_at"] = time.time() - 14 * 86400
+    envelope["_ttl"] = 604800
+    client.game.cache.path(730).write_text(json.dumps(envelope), encoding="utf-8")
+
+    assert client.game.get_app_details(730) is not None
+    assert client.game.enrich_apps([730])[0] is not None
+    assert fake.call_count == 1
 
 
 def test_expired_cache_refetches(tmp_path):

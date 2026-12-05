@@ -108,14 +108,14 @@ class SteamGameClient:
         self,
         api_key: str | None,
         cache_path: str | Path = "./.steam_cache",
-        app_ttl: int = 604800,
+        app_ttl: int | None = None,
         timeout: float = 10.0,
         proxy: str = "",
     ) -> None:
         self.api = SteamWebAPI(api_key, timeout=timeout, proxy=proxy)
         self.api_key = str(api_key or "")
         self.cache = FileCache(cache_path)
-        self.app_ttl = int(app_ttl)
+        self.app_ttl = None if app_ttl is None else int(app_ttl)
         #: 熔断/单条失败后补跑前的等待（秒）；测试里置 0
         self.recovery_pause = float(_RECOVERY_PAUSE)
 

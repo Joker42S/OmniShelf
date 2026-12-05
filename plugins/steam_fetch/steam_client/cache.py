@@ -52,7 +52,7 @@ class FileCache:
     def path(self, appid: int, cc: str = "US") -> Path:
         return self.apps_dir / _region(cc) / f"{int(appid)}.json"
 
-    def get(self, appid: int, cc: str, ttl: int) -> dict[str, Any] | None:
+    def get(self, appid: int, cc: str, ttl: int | None) -> dict[str, Any] | None:
         """命中返回 payload dict；文件缺失/损坏/过期一律返回 None（未命中）。"""
         path = self.path(appid, cc)
         if not path.is_file():
@@ -67,6 +67,8 @@ class FileCache:
             cached_at = float(envelope["_cached_at"])
         except (KeyError, TypeError, ValueError):
             return None
+        if ttl is None:
+            return envelope["payload"]
         # 以写入时记录的 _ttl 为准；缺失/坏值回退到调用方给的 ttl
         try:
             stored_ttl = float(envelope.get("_ttl"))
@@ -76,12 +78,12 @@ class FileCache:
             return None
         return envelope["payload"]
 
-    def set(self, appid: int, cc: str, payload: dict[str, Any], ttl: int) -> Path:
+    def set(self, appid: int, cc: str, payload: dict[str, Any], ttl: int | None) -> Path:
         """覆盖写。先写 .part 再改名，避免读到写了一半的文件。"""
         path = self.path(appid, cc)
         envelope = {
             "_cached_at": time.time(),
-            "_ttl": int(ttl),
+            "_ttl": None if ttl is None else int(ttl),
             "_source": _CACHE_SOURCE,
             "_cc": _region(cc),
             "payload": payload,
