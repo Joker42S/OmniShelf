@@ -126,6 +126,16 @@ omnishelf init          # 建 data/collection.db + 迁移，幂等，可以反�
 
 ### 3. 打开 Web 界面
 
+完成安装和建库后，在项目根目录双击对应的启动脚本。脚本会激活 `.venv` 并启动服务。
+
+- macOS：`start.command`
+- Windows：`start.bat`
+
+服务启动后访问 <http://127.0.0.1:8765>，在启动窗口按 Ctrl+C 可停止服务。也可以在终端运行脚本并传入参数，例如 macOS 的 `./start.command --port 9000` 或 Windows 的 `.\start.bat --port 9000`。
+
+也可以直接运行 CLI 命令。
+
+
 ```bash
 omnishelf serve                          # http://127.0.0.1:8765
 omnishelf serve --host 127.0.0.1 --port 9000
